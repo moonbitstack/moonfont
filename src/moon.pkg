@@ -9,6 +9,7 @@ import {
   "moonbitstack/moonfont/outline",
   "moonbitstack/moonfont/raster",
   "moonbitstack/moonfont/layout",
+  "moonbitstack/moonfont/shape",
   "moonbitstack/moonfont/cff",
   "moonbitstack/moonfont/woff",
   "moonbitstack/moonfont/variations",

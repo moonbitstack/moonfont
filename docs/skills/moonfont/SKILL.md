@@ -1,6 +1,6 @@
 ---
 name: moonfont
-description: "Font parsing and glyph rasterisation for MoonBit — TrueType, CFF, CFF2, WOFF, WOFF2 and variable fonts in; glyph outlines, coverage masks, metrics and text measurement out, in integer arithmetic so every backend draws the same pixels. Not released yet; reach for it once a version is published on mooncakes."
+description: "Font parsing, OpenType GSUB/GPOS shaping, UAX #9/#14 paragraph layout, and glyph rasterisation for MoonBit — TrueType, CFF, CFF2, WOFF, WOFF2 and variable fonts in; glyph outlines, coverage masks, metrics, shaped runs and laid-out lines out, in integer arithmetic so every backend draws the same pixels."
 ---
 
 # moonfont
@@ -69,6 +69,6 @@ applied.
 ## Rules that catch people out
 
 - A font from outside the program is decoded with limits_strict; `limits` is for the program's own assets. A damaged or hostile file ends in one `Refused` that names the byte offset.
-- Outlines are `glyf` (quadratic) or `CFF`/`CFF2` (cubic), and `is_postscript` says which. Shaping (GSUB, GPOS), bidi and line breaking are out of scope: this library measures and fills, it does not reorder.
+- Outlines are `glyf` (quadratic) or `CFF`/`CFF2` (cubic), and `is_postscript` says which. OpenType shaping (`GSUB`/`GPOS`) lives in `moonfont/shape` (`Face::shape`), and UAX #9 BiDi + UAX #14 line-breaking layout lives in `moonfont/parley`.
 - Masks are eight-bit coverage under the non-zero winding rule, computed in 26.6 fixed point, and `left`/`top` are whole pixels. Do not convert to `Float` to post-process a mask and expect the same bytes on every backend.
 - `decode` allocates: the tables of a WOFF or WOFF2 file are decompressed into one buffer before any table is read, and a collection's faces share that buffer. Pass the bytes of one font once and keep the face.

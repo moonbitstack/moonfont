@@ -50,6 +50,16 @@ pub fn tag_kern() -> Int32 {
 }
 
 ///|
+pub fn tag_gsub() -> Int32 {
+  0x47535542
+}
+
+///|
+pub fn tag_gpos() -> Int32 {
+  0x47504F53
+}
+
+///|
 pub fn tag_name() -> Int32 {
   0x6E616D65
 }

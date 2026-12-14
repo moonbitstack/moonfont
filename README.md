@@ -137,6 +137,22 @@ it does not serve itself keeps that promise.
 The compiled tray is committed, because Pages serves `docs/` as it stands; CI
 recompiles it and refuses a copy that no longer matches its source or its pin.
 
+## Shaping and paragraph layout
+
+`moonfont/shape` parses OpenType `GSUB` (Single, Multiple, Alternate, Ligature) and `GPOS` (Single, Pair Formats 1 and 2) tables and exposes `ShapeStage` for custom passes, while `moonfont/parley` provides UAX #9 bidirectional reordering (`resolve_bidi`) and UAX #14 line breaking (`layout_paragraph`) backed by `moonbitstack/moonucd`:
+
+```moonbit
+fn shape_face(font_bytes : Bytes) -> Unit raise {
+  let face = @moonfont.decode(font_bytes)
+  let shaped = face.shape("Hello")
+  ignore(shaped)
+}
+```
+
+## Conformance
+
+Outline and coverage rasterisation are cross-checked against 84 fontTools outline fixtures and 10 FreeType coverage fixtures (`conformance`), text segmentation and BiDi align with Unicode UAX #9 and UAX #14 via `moonucd`, and `src/laws` verifies BiDi embedding parity, binary-search midpoints, and alignment bounds with `moon prove`.
+
 ## Licence
 
 Apache-2.0. See `LICENSE`.

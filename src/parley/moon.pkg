@@ -1,0 +1,6 @@
+import {
+  "moonbitstack/moonucd",
+  "moonbitstack/moonucd/linebreak",
+  "moonbitstack/moonfont/model",
+  "moonbitstack/moonfont/shape",
+}

@@ -1,0 +1,80 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonfont/parley"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonfont/model",
+  "moonbitstack/moonfont/shape",
+}
+
+// Values
+pub fn layout_paragraph(Array[TextSpan], &FontResolver, max_width? : Int32, align? : Align, base_dir? : @shape.Direction) -> Paragraph
+
+pub fn resolve_bidi(StringView, base_dir? : @shape.Direction) -> Array[BidiRun]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Align {
+  Start
+  Center
+  End
+  Justify
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct BidiRun {
+  start : Int32
+  stop : Int32
+  level : Int32
+  direction : @shape.Direction
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LayoutLine {
+  index : Int32
+  baseline_y : Int32
+  width : Int32
+  ascent : Int32
+  descent : Int32
+  glyphs : Array[PositionedGlyph]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Paragraph {
+  lines : Array[LayoutLine]
+  width : Int32
+  height : Int32
+}
+pub fn Paragraph::hit_test(Self, Int32, Int32) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PositionedGlyph {
+  glyph_id : @model.GlyphId
+  cluster : Int32
+  x : Int32
+  y : Int32
+  x_advance : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TextSpan {
+  text : String
+  style : TextStyle
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TextStyle {
+  font_id : Int32
+  font_size : Int32
+  letter_spacing : Int32
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait FontResolver {
+  fn shape_span(Self, Int32, StringView, @shape.Direction) -> Array[@shape.ShapedGlyph]
+  fn line_metrics(Self, Int32) -> (Int32, Int32, Int32)
+}

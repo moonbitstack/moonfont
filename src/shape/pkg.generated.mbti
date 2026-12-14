@@ -1,0 +1,67 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonfont/shape"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonfont/model",
+  "moonbitstack/moonfont/table",
+  "moonbitstack/moonfont/wire",
+}
+
+// Values
+pub fn default_features() -> Array[Feature]
+
+pub fn shape_run(Array[@model.GlyphId], Array[Int32], Array[Int32], gsub? : Gsub, gpos? : Gpos, kern? : @table.Kern, features? : Array[Feature], direction? : Direction, stages? : Array[&ShapeStage]) -> Array[ShapedGlyph]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Direction {
+  Ltr
+  Rtl
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Feature {
+  tag : String
+  enabled : Bool
+}
+pub fn Feature::new(String, enabled? : Bool) -> Self
+
+pub struct Gpos {
+  // private fields
+}
+pub fn Gpos::apply(Self, Array[ShapedGlyph], Array[Feature]) -> Array[ShapedGlyph]
+pub fn Gpos::empty() -> Self
+pub fn Gpos::feature_tags(Self) -> Array[String]
+pub fn Gpos::has_feature(Self, String) -> Bool
+pub fn Gpos::parse(@wire.Cursor, @model.Limits) -> Self raise @model.Refused
+pub fn Gpos::parse_bytes(BytesView, limits? : @model.Limits) -> Self raise @model.Refused
+
+pub struct Gsub {
+  // private fields
+}
+pub fn Gsub::apply(Self, Array[ShapedGlyph], Array[Feature]) -> Array[ShapedGlyph]
+pub fn Gsub::empty() -> Self
+pub fn Gsub::feature_tags(Self) -> Array[String]
+pub fn Gsub::parse(@wire.Cursor, @model.Limits) -> Self raise @model.Refused
+pub fn Gsub::parse_bytes(BytesView, limits? : @model.Limits) -> Self raise @model.Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ShapedGlyph {
+  glyph_id : @model.GlyphId
+  cluster : Int32
+  x_advance : Int32
+  y_advance : Int32
+  x_offset : Int32
+  y_offset : Int32
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait ShapeStage {
+  fn tag(Self) -> String
+  fn apply(Self, Array[ShapedGlyph]) -> Array[ShapedGlyph]
+}

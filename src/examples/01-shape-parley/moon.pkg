@@ -1,0 +1,7 @@
+import {
+  "moonbitstack/moonfont/model",
+  "moonbitstack/moonfont/shape",
+  "moonbitstack/moonfont/parley",
+}
+
+pkgtype(kind: "executable")

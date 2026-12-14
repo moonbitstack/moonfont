@@ -6,6 +6,7 @@ import {
   "moonbitstack/moonfont/model",
   "moonbitstack/moonfont/outline",
   "moonbitstack/moonfont/sfnt",
+  "moonbitstack/moonfont/shape",
   "moonbitstack/moonfont/table",
   "moonbitstack/moonfont/variations",
 }
@@ -46,6 +47,8 @@ pub struct Face {
   mvar : @variations.Mvar?
   cvar : @variations.Cvar?
   cvt : @table.Cvt?
+  gsub : @shape.Gsub?
+  gpos : @shape.Gpos?
   limits : @model.Limits
 }
 pub fn Face::advance(Self, @model.GlyphId, location? : @variations.Location) -> Int32
@@ -69,6 +72,7 @@ pub fn Face::num_glyphs(Self) -> Int32
 pub fn Face::outline(Self, @model.GlyphId, location? : @variations.Location) -> @model.Outline raise @model.Refused
 pub fn Face::rasterise(Self, @model.GlyphId, Int32, location? : @variations.Location) -> @model.CoverageMask raise @model.Refused
 pub fn Face::scale(Self, Int32) -> @model.Scale
+pub fn Face::shape(Self, StringView, features? : Array[@shape.Feature], direction? : @shape.Direction, stages? : Array[&@shape.ShapeStage]) -> Array[@shape.ShapedGlyph]
 pub fn Face::top_side_bearing(Self, @model.GlyphId, location? : @variations.Location) -> Int32
 pub fn Face::units_per_em(Self) -> Int32
 pub fn Face::vertical_metrics(Self, location? : @variations.Location) -> @model.VerticalMetrics

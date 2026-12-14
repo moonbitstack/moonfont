@@ -35,6 +35,10 @@ pub fn tag_fvar() -> Int32
 
 pub fn tag_glyf() -> Int32
 
+pub fn tag_gpos() -> Int32
+
+pub fn tag_gsub() -> Int32
+
 pub fn tag_gvar() -> Int32
 
 pub fn tag_hasc() -> Int32
