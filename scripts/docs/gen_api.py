@@ -220,7 +220,7 @@ FN_RE = re.compile(r"pub fn ([A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*
 CONST_RE = re.compile(r"pub (?:let|const) ([A-Za-z_][A-Za-z0-9_]*)")
 IMPL_RE = re.compile(r"pub impl (.+)")
 USING_RE = re.compile(r"pub using (.+) \{type ([A-Za-z_][A-Za-z0-9_]*)\}")
-TYPE_RE = re.compile(r"pub(?:\(all\))? type ([A-Za-z_][A-Za-z0-9_]*)")
+TYPE_RE = re.compile(r"(?:pub(?:\(all\))? )?type ([A-Za-z_][A-Za-z0-9_]*)")
 IMPORT_ITEM_RE = re.compile(r'"[^"]+",?')
 IMPORT_END_RE = re.compile(r'\}\s+for\s+"[^"]+"')
 FIELD_RE = re.compile(r"(?:mut )?([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.+)")
@@ -479,7 +479,7 @@ def collect_members(lines, start: int, type_name: str, field_docs: dict) -> int:
 
 
 STRUCT_DECL_RE = re.compile(
-    r"pub(?:\(all\))? (?:struct|enum|suberror|trait) ([A-Za-z_][A-Za-z0-9_]*)"
+    r"(?:pub(?:\(all\))? )?(?:struct|enum|suberror|trait) ([A-Za-z_][A-Za-z0-9_]*)"
 )
 FN_DECL_RE = re.compile(
     r"pub fn ([A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*)"
