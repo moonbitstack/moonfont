@@ -90,9 +90,9 @@ priv struct GposLookup {
 ///|
 /// Parsed OpenType `GPOS` glyph positioning table supporting Single Adjustment
 /// (Type 1) and Pair Adjustment / Kerning (Type 2 Formats 1 and 2).
-pub struct Gpos {
-  priv features : Map[String, Array[Int32]]
-  priv lookups : Array[GposLookup]
+struct Gpos {
+  features : Map[String, Array[Int32]]
+  lookups : Array[GposLookup]
 }
 
 ///|

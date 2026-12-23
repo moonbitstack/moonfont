@@ -98,9 +98,9 @@ priv struct GsubLookup {
 ///|
 /// Parsed OpenType `GSUB` glyph substitution table supporting Single (Type 1),
 /// Multiple (Type 2), Alternate (Type 3), and Ligature (Type 4) lookups.
-pub struct Gsub {
-  priv features : Map[String, Array[Int32]]
-  priv lookups : Array[GsubLookup]
+struct Gsub {
+  features : Map[String, Array[Int32]]
+  lookups : Array[GsubLookup]
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonfont/shape"
 
 import {
@@ -29,9 +29,7 @@ pub(all) struct Feature {
 }
 pub fn Feature::new(String, enabled? : Bool) -> Self
 
-pub struct Gpos {
-  // private fields
-}
+type Gpos
 pub fn Gpos::apply(Self, Array[ShapedGlyph], Array[Feature]) -> Array[ShapedGlyph]
 pub fn Gpos::empty() -> Self
 pub fn Gpos::feature_tags(Self) -> Array[String]
@@ -39,9 +37,7 @@ pub fn Gpos::has_feature(Self, String) -> Bool
 pub fn Gpos::parse(@wire.Cursor, @model.Limits) -> Self raise @model.Refused
 pub fn Gpos::parse_bytes(BytesView, limits? : @model.Limits) -> Self raise @model.Refused
 
-pub struct Gsub {
-  // private fields
-}
+type Gsub
 pub fn Gsub::apply(Self, Array[ShapedGlyph], Array[Feature]) -> Array[ShapedGlyph]
 pub fn Gsub::empty() -> Self
 pub fn Gsub::feature_tags(Self) -> Array[String]
