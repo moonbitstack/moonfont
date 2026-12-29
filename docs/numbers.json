@@ -1,8 +1,8 @@
 {
   "containers": 3,
-  "packages": 14,
-  "public_functions": 248,
+  "packages": 17,
+  "public_functions": 315,
   "tables": 44,
   "targets": 4,
-  "tests": 23
+  "tests": 32
 }

@@ -137,7 +137,7 @@ def gather_numbers() -> dict:
     return {
         "packages": len(packages),
         "tables": count(r"^pub fn tag_[a-z0-9]+\(\)", [ROOT / "src" / "sfnt" / "directory.mbt"], re.M),
-        "containers": count(r"^\s+@\w+\.\w+::new\(\),", [ROOT / "src" / "font.mbt"], re.M),
+        "containers": count(r"^\s+@\w+\.\w+::new\(\),", [ROOT / "src" / "decode.mbt"], re.M),
         "public_functions": count(r"^pub fn ", sources, re.M),
         "tests": count(r'^test "', sources, re.M),
         "targets": 4,
