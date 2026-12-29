@@ -62,6 +62,25 @@ pub impl Show for Refused with fn output(self, logger) {
 pub extend Refused with Show::{to_string, output}
 
 ///|
+/// High-level semantic category matching `moonward.ErrorClass`.
+#derive(Eq, Debug)
+pub(all) enum ErrorClass {
+  /// Malformed, unsupported, or missing font data.
+  Refused
+  /// Caller-configured budget or recursion ceiling exceeded.
+  Exceeded
+}
+
+///|
+/// Map a `Refused` value to its coarse error class.
+pub fn Refused::error_class(self : Refused) -> ErrorClass {
+  match self {
+    OverLimit(..) | Recursion(..) => Exceeded
+    _ => Refused
+  }
+}
+
+///|
 /// The variant name. A differential test records this rather than a rendered
 /// message, because the prose may change while the contract does not. The text
 /// is stable and part of the public interface.

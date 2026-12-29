@@ -1,86 +1,10 @@
 // Copyright 2026 Leo Cheng
 // SPDX-License-Identifier: Apache-2.0
 
-///|
-fn tag_to_string(tag : Int32) -> String {
-  let b0 = ((tag >> 24) & 0xFF).unsafe_to_char()
-  let b1 = ((tag >> 16) & 0xFF).unsafe_to_char()
-  let b2 = ((tag >> 8) & 0xFF).unsafe_to_char()
-  let b3 = (tag & 0xFF).unsafe_to_char()
-  let sb = StringBuilder()
-  sb.write_char(b0)
-  sb.write_char(b1)
-  sb.write_char(b2)
-  sb.write_char(b3)
-  sb.to_string()
-}
-
-///|
-fn parse_coverage(
-  cursor : @wire.Cursor,
-  offset : Int32,
-) -> Map[Int32, Int32] raise @model.Refused {
-  let out : Map[Int32, Int32] = Map([])
-  cursor.seek(offset)
-  let format = cursor.u16()
-  if format == 1 {
-    let count = cursor.u16()
-    for i = 0; i < count; i = i + 1 {
-      out[cursor.u16()] = i
-    }
-  } else if format == 2 {
-    let count = cursor.u16()
-    for _i = 0; _i < count; _i = _i + 1 {
-      let start_gid = cursor.u16()
-      let end_gid = cursor.u16()
-      let start_cov = cursor.u16()
-      let mut gid = start_gid
-      let mut cov = start_cov
-      while gid <= end_gid {
-        out[gid] = cov
-        gid = gid + 1
-        cov = cov + 1
-      }
-    }
-  } else {
-    raise @model.Unsupported(at=offset, got="Coverage format \{format}")
-  }
-  out
-}
-
-///|
-fn parse_feature_list(
-  cursor : @wire.Cursor,
-  feature_list_offset : Int32,
-) -> Map[String, Array[Int32]] raise @model.Refused {
-  let out : Map[String, Array[Int32]] = Map([])
-  if feature_list_offset == 0 {
-    return out
-  }
-  cursor.seek(feature_list_offset)
-  let count = cursor.u16()
-  let records : Array[(String, Int32)] = []
-  for _i = 0; _i < count; _i = _i + 1 {
-    let tag = tag_to_string(cursor.tag())
-    let off = cursor.u16()
-    records.push((tag, feature_list_offset + off))
-  }
-  for rec in records {
-    let (tag, off) = rec
-    cursor.seek(off)
-    let _feature_params = cursor.u16()
-    let lookup_count = cursor.u16()
-    let indices : Array[Int32] = match out.get(tag) {
-      Some(existing) => existing
-      None => []
-    }
-    for _j = 0; _j < lookup_count; _j = _j + 1 {
-      indices.push(cursor.u16())
-    }
-    out[tag] = indices
-  }
-  out
-}
+// OpenType `GSUB` glyph substitution table supporting Types 1–8:
+// Single, Multiple, Alternate, Ligature, Contextual (Format 3),
+// Chaining Contextual (Format 3), Extension (Type 7), and Reverse Chaining
+// Contextual Single (Type 8).
 
 ///|
 priv enum GsubSubtable {
@@ -88,6 +12,12 @@ priv enum GsubSubtable {
   Multiple(Map[Int32, Array[Int32]])
   Alternate(Map[Int32, Array[Int32]])
   Ligature(Map[Int32, Array[(Array[Int32], Int32)]])
+  ChainContext(ChainRule)
+  ReverseChain(
+    Map[Int32, Int32],
+    Array[Map[Int32, Int32]],
+    Array[Map[Int32, Int32]],
+  )
 }
 
 ///|
@@ -96,21 +26,18 @@ priv struct GsubLookup {
 }
 
 ///|
-/// Parsed OpenType `GSUB` glyph substitution table supporting Single (Type 1),
-/// Multiple (Type 2), Alternate (Type 3), and Ligature (Type 4) lookups.
+/// Parsed OpenType `GSUB` glyph substitution table.
 struct Gsub {
   features : Map[String, Array[Int32]]
   lookups : Array[GsubLookup]
 }
 
 ///|
-/// Create an empty `GSUB` table with no substitutions.
 pub fn Gsub::empty() -> Gsub {
   { features: Map([]), lookups: [], }
 }
 
 ///|
-/// Parse a `GSUB` table from raw bytes.
 pub fn Gsub::parse_bytes(
   bytes : BytesView,
   limits~ : @model.Limits = @model.limits,
@@ -235,7 +162,141 @@ fn parse_gsub_ligature(
 }
 
 ///|
-/// Parse an OpenType `GSUB` table from `cursor` within `limits`.
+fn parse_gsub_context_fmt3(
+  cursor : @wire.Cursor,
+  sub_off : Int32,
+  chaining : Bool,
+) -> GsubSubtable? raise @model.Refused {
+  cursor.seek(sub_off)
+  let format = cursor.u16()
+  if format != 3 {
+    return None
+  }
+  let bt_offs : Array[Int32] = []
+  let in_offs : Array[Int32] = []
+  let la_offs : Array[Int32] = []
+  let seq_count : Int32 = if chaining {
+    let bt_n = cursor.u16()
+    for _ in 0..<bt_n {
+      bt_offs.push(cursor.u16())
+    }
+    let in_n = cursor.u16()
+    for _ in 0..<in_n {
+      in_offs.push(cursor.u16())
+    }
+    let la_n = cursor.u16()
+    for _ in 0..<la_n {
+      la_offs.push(cursor.u16())
+    }
+    cursor.u16()
+  } else {
+    let in_n = cursor.u16()
+    let sc = cursor.u16()
+    for _ in 0..<in_n {
+      in_offs.push(cursor.u16())
+    }
+    sc
+  }
+  let actions = read_seq_records(cursor, seq_count)
+  let backtrack : Array[Map[Int32, Int32]] = []
+  for o in bt_offs {
+    backtrack.push(parse_coverage(cursor, sub_off + o))
+  }
+  let input : Array[Map[Int32, Int32]] = []
+  for o in in_offs {
+    input.push(parse_coverage(cursor, sub_off + o))
+  }
+  let lookahead : Array[Map[Int32, Int32]] = []
+  for o in la_offs {
+    lookahead.push(parse_coverage(cursor, sub_off + o))
+  }
+  Some(ChainContext({ backtrack, input, lookahead, actions, }))
+}
+
+///|
+fn parse_gsub_reverse(
+  cursor : @wire.Cursor,
+  sub_off : Int32,
+) -> GsubSubtable? raise @model.Refused {
+  cursor.seek(sub_off)
+  let format = cursor.u16()
+  if format != 1 {
+    return None
+  }
+  let cov_off = cursor.u16()
+  let bt_n = cursor.u16()
+  let bt_offs : Array[Int32] = []
+  for _ in 0..<bt_n {
+    bt_offs.push(cursor.u16())
+  }
+  let la_n = cursor.u16()
+  let la_offs : Array[Int32] = []
+  for _ in 0..<la_n {
+    la_offs.push(cursor.u16())
+  }
+  let sub_n = cursor.u16()
+  let subs : Array[Int32] = []
+  for _ in 0..<sub_n {
+    subs.push(cursor.u16())
+  }
+  let cov = parse_coverage(cursor, sub_off + cov_off)
+  let map : Map[Int32, Int32] = Map([])
+  for gid, idx in cov {
+    if idx >= 0 && idx < subs.length() {
+      map[gid] = subs[idx]
+    }
+  }
+  let backtrack : Array[Map[Int32, Int32]] = []
+  for o in bt_offs {
+    backtrack.push(parse_coverage(cursor, sub_off + o))
+  }
+  let lookahead : Array[Map[Int32, Int32]] = []
+  for o in la_offs {
+    lookahead.push(parse_coverage(cursor, sub_off + o))
+  }
+  Some(ReverseChain(map, backtrack, lookahead))
+}
+
+///|
+fn parse_gsub_subtable(
+  cursor : @wire.Cursor,
+  ltype : Int32,
+  abs_sub : Int32,
+) -> GsubSubtable? raise @model.Refused {
+  if ltype == 1 {
+    Some(parse_gsub_single(cursor, abs_sub))
+  } else if ltype == 2 {
+    Some(parse_gsub_multi_alt(cursor, abs_sub, false))
+  } else if ltype == 3 {
+    Some(parse_gsub_multi_alt(cursor, abs_sub, true))
+  } else if ltype == 4 {
+    Some(parse_gsub_ligature(cursor, abs_sub))
+  } else if ltype == 5 {
+    parse_gsub_context_fmt3(cursor, abs_sub, false)
+  } else if ltype == 6 {
+    parse_gsub_context_fmt3(cursor, abs_sub, true)
+  } else if ltype == 7 {
+    cursor.seek(abs_sub)
+    let fmt = cursor.u16()
+    if fmt == 1 {
+      let ext_type = cursor.u16()
+      let ext_off = cursor.u32()
+      if ext_type != 7 {
+        parse_gsub_subtable(cursor, ext_type, abs_sub + ext_off)
+      } else {
+        None
+      }
+    } else {
+      None
+    }
+  } else if ltype == 8 {
+    parse_gsub_reverse(cursor, abs_sub)
+  } else {
+    None
+  }
+}
+
+///|
 pub fn Gsub::parse(
   cursor : @wire.Cursor,
   limits : @model.Limits,
@@ -271,15 +332,9 @@ pub fn Gsub::parse(
       }
       let subtables : Array[GsubSubtable] = []
       for soff in sub_offs {
-        let abs_sub = lbase + soff
-        if ltype == 1 {
-          subtables.push(parse_gsub_single(cursor, abs_sub))
-        } else if ltype == 2 {
-          subtables.push(parse_gsub_multi_alt(cursor, abs_sub, false))
-        } else if ltype == 3 {
-          subtables.push(parse_gsub_multi_alt(cursor, abs_sub, true))
-        } else if ltype == 4 {
-          subtables.push(parse_gsub_ligature(cursor, abs_sub))
+        match parse_gsub_subtable(cursor, ltype, lbase + soff) {
+          Some(st) => subtables.push(st)
+          None => ()
         }
       }
       lookups.push({ subtables, })
@@ -289,7 +344,6 @@ pub fn Gsub::parse(
 }
 
 ///|
-/// Return the four-character tags of all features defined in this `GSUB` table.
 pub fn Gsub::feature_tags(self : Gsub) -> Array[String] {
   let out : Array[String] = []
   for tag, _ in self.features {
@@ -297,125 +351,4 @@ pub fn Gsub::feature_tags(self : Gsub) -> Array[String] {
   }
   out.sort()
   out
-}
-
-///|
-fn Gsub::apply_lookup(
-  self : Gsub,
-  lookup_idx : Int32,
-  glyphs : Array[ShapedGlyph],
-) -> Array[ShapedGlyph] {
-  if lookup_idx < 0 || lookup_idx >= self.lookups.length() {
-    return glyphs
-  }
-  let lookup = self.lookups[lookup_idx]
-  let mut cur = glyphs
-  for sub in lookup.subtables {
-    let next : Array[ShapedGlyph] = []
-    let mut i = 0
-    while i < cur.length() {
-      let g = cur[i]
-      let gid = g.glyph_id.index
-      match sub {
-        Single(map) => {
-          match map.get(gid) {
-            Some(rep) => next.push({ ..g, glyph_id: @model.GlyphId::of(rep), })
-            None => next.push(g)
-          }
-          i = i + 1
-        }
-        Multiple(map) => {
-          match map.get(gid) {
-            Some(reps) if !reps.is_empty() =>
-              for rep in reps {
-                next.push({ ..g, glyph_id: @model.GlyphId::of(rep), })
-              }
-            _ => next.push(g)
-          }
-          i = i + 1
-        }
-        Alternate(map) => {
-          match map.get(gid) {
-            Some(alts) if !alts.is_empty() =>
-              next.push({ ..g, glyph_id: @model.GlyphId::of(alts[0]), })
-            _ => next.push(g)
-          }
-          i = i + 1
-        }
-        Ligature(map) => {
-          let mut matched = false
-          match map.get(gid) {
-            Some(cands) =>
-              for cand in cands {
-                let (tail, lig_gid) = cand
-                if i + 1 + tail.length() <= cur.length() {
-                  let mut ok = true
-                  for k = 0; k < tail.length(); k = k + 1 {
-                    if cur[i + 1 + k].glyph_id.index != tail[k] {
-                      ok = false
-                      break
-                    }
-                  }
-                  if ok {
-                    let mut sum_adv = g.x_advance
-                    for k = 0; k < tail.length(); k = k + 1 {
-                      sum_adv = sum_adv + cur[i + 1 + k].x_advance
-                    }
-                    next.push({
-                      ..g,
-                      glyph_id: @model.GlyphId::of(lig_gid),
-                      x_advance: sum_adv,
-                    })
-                    i = i + 1 + tail.length()
-                    matched = true
-                    break
-                  }
-                }
-              }
-            None => ()
-          }
-          if !matched {
-            next.push(g)
-            i = i + 1
-          }
-        }
-      }
-    }
-    cur = next
-  }
-  cur
-}
-
-///|
-/// Apply all enabled `GSUB` features in lookup order to `glyphs`.
-pub fn Gsub::apply(
-  self : Gsub,
-  glyphs : Array[ShapedGlyph],
-  features : Array[Feature],
-) -> Array[ShapedGlyph] {
-  if self.lookups.is_empty() {
-    return glyphs
-  }
-  let active : Map[Int32, Bool] = Map([])
-  for feat in features {
-    if feat.enabled {
-      match self.features.get(feat.tag) {
-        Some(indices) =>
-          for idx in indices {
-            active[idx] = true
-          }
-        None => ()
-      }
-    }
-  }
-  let sorted_indices : Array[Int32] = []
-  for idx, _ in active {
-    sorted_indices.push(idx)
-  }
-  sorted_indices.sort()
-  let mut cur = glyphs
-  for idx in sorted_indices {
-    cur = self.apply_lookup(idx, cur)
-  }
-  cur
 }

@@ -1,6 +1,6 @@
 name = "moonbitstack/moonfont"
 
-version = "0.3.2"
+version = "0.4.0"
 
 readme = "README.md"
 
@@ -31,7 +31,7 @@ keywords = [
   "fvar",
   "gvar",
   "hvar",
-  "ttc",
+  "avar2",
   "text",
   "typography",
   "shaping",
@@ -39,17 +39,28 @@ keywords = [
   "gpos",
   "bidi",
   "linebreak",
+  "knuth-plass",
   "layout",
+  "colr",
+  "colrv1",
+  "cpal",
+  "sdf",
+  "msdf",
+  "mtsdf",
+  "subset",
   "fontdue",
   "swash",
   "harfbuzz",
+  "rustybuzz",
+  "skrifa",
+  "msdfgen",
 ]
 
-description = "Font parsing and glyph rasterisation for MoonBit."
+description = "Font parsing, shaping, MSDF, color fonts, subsetting, and glyph rasterisation."
 
 source = "src"
 
 import {
-  "moonbitstack/moonzip@0.8.1",
-  "moonbitstack/moonucd@0.3.0",
+  "moonbitstack/moonzip@0.9.0",
+  "moonbitstack/moonucd@0.4.0",
 }

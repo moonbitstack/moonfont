@@ -1,0 +1,89 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonfont/msdf"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonfont/model",
+}
+
+// Values
+pub fn color_edges(Array[Array[Edge]], cross_threshold? : Double) -> Unit
+
+pub fn contours_of(@model.Outline) -> Array[Array[Edge]]
+
+pub fn generate_msdf(@model.Outline, Int32, Int32, range? : Double) -> MsdfGrid
+
+pub fn generate_mtsdf(@model.Outline, Int32, Int32, range? : Double) -> MtsdfGrid
+
+pub fn generate_sdf(@model.Outline, Int32, Int32, range? : Double) -> SdfGrid
+
+pub fn median3(Double, Double, Double) -> Double
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum ColorMask {
+  Black
+  Red
+  Green
+  Yellow
+  Blue
+  Magenta
+  Cyan
+  White
+}
+pub fn ColorMask::has_b(Self) -> Bool
+pub fn ColorMask::has_g(Self) -> Bool
+pub fn ColorMask::has_r(Self) -> Bool
+
+pub struct Edge {
+  p0 : Vec2
+  p1 : Vec2
+  p2 : Vec2
+  p3 : Vec2
+  kind : Int32
+  mut color : ColorMask
+}
+pub fn Edge::cubic(Vec2, Vec2, Vec2, Vec2) -> Self
+pub fn Edge::dir(Self, Double) -> Vec2
+pub fn Edge::line(Vec2, Vec2) -> Self
+pub fn Edge::point(Self, Double) -> Vec2
+pub fn Edge::quad(Vec2, Vec2, Vec2) -> Self
+pub fn Edge::signed_distance(Self, Vec2) -> (Double, Double)
+
+pub struct MsdfGrid {
+  width : Int32
+  height : Int32
+  range : Double
+  samples : FixedArray[Byte]
+}
+pub fn MsdfGrid::median_at(Self, Int32, Int32) -> Int32
+pub fn MsdfGrid::rgb(Self, Int32, Int32) -> (Int32, Int32, Int32)
+
+pub struct MtsdfGrid {
+  width : Int32
+  height : Int32
+  range : Double
+  samples : FixedArray[Byte]
+}
+pub fn MtsdfGrid::rgba(Self, Int32, Int32) -> (Int32, Int32, Int32, Int32)
+
+pub struct SdfGrid {
+  width : Int32
+  height : Int32
+  range : Double
+  samples : FixedArray[Byte]
+}
+pub fn SdfGrid::at(Self, Int32, Int32) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Vec2 {
+  x : Double
+  y : Double
+}
+pub fn Vec2::of(Double, Double) -> Self
+
+// Type aliases
+
+// Traits

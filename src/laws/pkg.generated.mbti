@@ -2,11 +2,29 @@
 package "moonbitstack/moonfont/laws"
 
 // Values
+pub fn advance_step(Int32, Int32) -> Int32
+
 pub fn align_offset(Int32, Int32, Int32) -> Int32
+
+pub fn bidi_flip_parity(Int32) -> Bool
 
 pub fn bidi_is_rtl(Int32) -> Bool
 
+pub fn clamp_coverage(Int32) -> Int32
+
+pub fn composite_step(Int32) -> Int32
+
 pub fn coverage_mid(Int32, Int32) -> Int32
+
+pub fn f2dot14_clamp(Int32) -> Int32
+
+pub fn glyph_in_bounds(Int32, Int32) -> Bool
+
+pub fn loca_span(Int32, Int32) -> Int32
+
+pub fn msdf_median3(Int32, Int32, Int32) -> Int32
+
+pub fn sfnt_pad4(Int32) -> Int32
 
 // Errors
 

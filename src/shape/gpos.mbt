@@ -1,6 +1,10 @@
 // Copyright 2026 Leo Cheng
 // SPDX-License-Identifier: Apache-2.0
 
+// OpenType `GPOS` glyph positioning table supporting Types 1–6 and 9:
+// Single, Pair (Formats 1 & 2), Cursive Attachment, Mark-to-Base,
+// Mark-to-Mark, and Extension Positioning.
+
 ///|
 priv struct ValueRecord {
   x_placement : Int32
@@ -34,43 +38,6 @@ fn read_value_record(
 }
 
 ///|
-fn parse_class_def(
-  cursor : @wire.Cursor,
-  offset : Int32,
-) -> Map[Int32, Int32] raise @model.Refused {
-  let out : Map[Int32, Int32] = Map([])
-  cursor.seek(offset)
-  let format = cursor.u16()
-  if format == 1 {
-    let start_gid = cursor.u16()
-    let count = cursor.u16()
-    for i = 0; i < count; i = i + 1 {
-      let cls = cursor.u16()
-      if cls != 0 {
-        out[start_gid + i] = cls
-      }
-    }
-  } else if format == 2 {
-    let count = cursor.u16()
-    for _i = 0; _i < count; _i = _i + 1 {
-      let start_gid = cursor.u16()
-      let end_gid = cursor.u16()
-      let cls = cursor.u16()
-      if cls != 0 {
-        let mut gid = start_gid
-        while gid <= end_gid {
-          out[gid] = cls
-          gid = gid + 1
-        }
-      }
-    }
-  } else {
-    raise @model.Unsupported(at=offset, got="ClassDef format \{format}")
-  }
-  out
-}
-
-///|
 priv enum GposSubtable {
   SinglePos(Map[Int32, ValueRecord])
   PairPosFormat1(Map[Int32, Map[Int32, (ValueRecord, ValueRecord)]])
@@ -80,6 +47,9 @@ priv enum GposSubtable {
     Map[Int32, Int32],
     Array[Array[(ValueRecord, ValueRecord)]],
   )
+  CursivePos(Map[Int32, (Anchor?, Anchor?)])
+  MarkToBase(Map[Int32, MarkRecord], Map[Int32, Array[Anchor?]])
+  MarkToMark(Map[Int32, MarkRecord], Map[Int32, Array[Anchor?]])
 }
 
 ///|
@@ -88,21 +58,18 @@ priv struct GposLookup {
 }
 
 ///|
-/// Parsed OpenType `GPOS` glyph positioning table supporting Single Adjustment
-/// (Type 1) and Pair Adjustment / Kerning (Type 2 Formats 1 and 2).
+/// Parsed OpenType `GPOS` glyph positioning table.
 struct Gpos {
   features : Map[String, Array[Int32]]
   lookups : Array[GposLookup]
 }
 
 ///|
-/// Create an empty `GPOS` table with no positioning adjustments.
 pub fn Gpos::empty() -> Gpos {
   { features: Map([]), lookups: [], }
 }
 
 ///|
-/// Parse a `GPOS` table from raw bytes.
 pub fn Gpos::parse_bytes(
   bytes : BytesView,
   limits~ : @model.Limits = @model.limits,
@@ -203,7 +170,134 @@ fn parse_gpos_pair(
 }
 
 ///|
-/// Parse an OpenType `GPOS` table from `cursor` within `limits`.
+fn parse_gpos_cursive(
+  cursor : @wire.Cursor,
+  sub_off : Int32,
+) -> GposSubtable raise @model.Refused {
+  cursor.seek(sub_off)
+  let _format = cursor.u16()
+  let cov_off = cursor.u16()
+  let count = cursor.u16()
+  let raw : Array[(Int32, Int32)] = []
+  for _ in 0..<count {
+    let entry_off = cursor.u16()
+    let exit_off = cursor.u16()
+    raw.push((entry_off, exit_off))
+  }
+  let cov = parse_coverage(cursor, sub_off + cov_off)
+  let map : Map[Int32, (Anchor?, Anchor?)] = Map([])
+  for gid, idx in cov {
+    if idx >= 0 && idx < raw.length() {
+      let entry = parse_anchor(
+        cursor,
+        if raw[idx].0 > 0 {
+          sub_off + raw[idx].0
+        } else {
+          0
+        },
+      )
+      let exit = parse_anchor(
+        cursor,
+        if raw[idx].1 > 0 {
+          sub_off + raw[idx].1
+        } else {
+          0
+        },
+      )
+      map[gid] = (entry, exit)
+    }
+  }
+  CursivePos(map)
+}
+
+///|
+fn parse_gpos_mark(
+  cursor : @wire.Cursor,
+  sub_off : Int32,
+  is_mark_to_mark : Bool,
+) -> GposSubtable raise @model.Refused {
+  cursor.seek(sub_off)
+  let _format = cursor.u16()
+  let mark_cov_off = cursor.u16()
+  let base_cov_off = cursor.u16()
+  let class_count = cursor.u16()
+  let mark_array_off = cursor.u16()
+  let base_array_off = cursor.u16()
+  let mark_cov = parse_coverage(cursor, sub_off + mark_cov_off)
+  let base_cov = parse_coverage(cursor, sub_off + base_cov_off)
+  let mark_recs = parse_mark_array(cursor, sub_off + mark_array_off)
+  let marks : Map[Int32, MarkRecord] = Map([])
+  for gid, idx in mark_cov {
+    if idx >= 0 && idx < mark_recs.length() {
+      marks[gid] = mark_recs[idx]
+    }
+  }
+  let base_base = sub_off + base_array_off
+  cursor.seek(base_base)
+  let base_count = cursor.u16()
+  let raw_offs : Array[Array[Int32]] = []
+  for _b in 0..<base_count {
+    let row : Array[Int32] = []
+    for _c in 0..<class_count {
+      row.push(cursor.u16())
+    }
+    raw_offs.push(row)
+  }
+  let bases : Map[Int32, Array[Anchor?]] = Map([])
+  for gid, idx in base_cov {
+    if idx >= 0 && idx < raw_offs.length() {
+      let anchors : Array[Anchor?] = []
+      for o in raw_offs[idx] {
+        anchors.push(
+          parse_anchor(cursor, if o > 0 { base_base + o } else { 0 }),
+        )
+      }
+      bases[gid] = anchors
+    }
+  }
+  if is_mark_to_mark {
+    MarkToMark(marks, bases)
+  } else {
+    MarkToBase(marks, bases)
+  }
+}
+
+///|
+fn parse_gpos_subtable(
+  cursor : @wire.Cursor,
+  ltype : Int32,
+  abs_sub : Int32,
+) -> GposSubtable? raise @model.Refused {
+  if ltype == 1 {
+    Some(parse_gpos_single(cursor, abs_sub))
+  } else if ltype == 2 {
+    Some(parse_gpos_pair(cursor, abs_sub))
+  } else if ltype == 3 {
+    Some(parse_gpos_cursive(cursor, abs_sub))
+  } else if ltype == 4 {
+    Some(parse_gpos_mark(cursor, abs_sub, false))
+  } else if ltype == 6 {
+    Some(parse_gpos_mark(cursor, abs_sub, true))
+  } else if ltype == 9 {
+    cursor.seek(abs_sub)
+    let fmt = cursor.u16()
+    if fmt == 1 {
+      let ext_type = cursor.u16()
+      let ext_off = cursor.u32()
+      if ext_type != 9 {
+        parse_gpos_subtable(cursor, ext_type, abs_sub + ext_off)
+      } else {
+        None
+      }
+    } else {
+      None
+    }
+  } else {
+    None
+  }
+}
+
+///|
 pub fn Gpos::parse(
   cursor : @wire.Cursor,
   limits : @model.Limits,
@@ -239,11 +333,9 @@ pub fn Gpos::parse(
       }
       let subtables : Array[GposSubtable] = []
       for soff in sub_offs {
-        let abs_sub = lbase + soff
-        if ltype == 1 {
-          subtables.push(parse_gpos_single(cursor, abs_sub))
-        } else if ltype == 2 {
-          subtables.push(parse_gpos_pair(cursor, abs_sub))
+        match parse_gpos_subtable(cursor, ltype, lbase + soff) {
+          Some(st) => subtables.push(st)
+          None => ()
         }
       }
       lookups.push({ subtables, })
@@ -253,7 +345,6 @@ pub fn Gpos::parse(
 }
 
 ///|
-/// Return the four-character tags of all features defined in this `GPOS` table.
 pub fn Gpos::feature_tags(self : Gpos) -> Array[String] {
   let out : Array[String] = []
   for tag, _ in self.features {
@@ -264,97 +355,6 @@ pub fn Gpos::feature_tags(self : Gpos) -> Array[String] {
 }
 
 ///|
-/// Whether `tag` is present in this `GPOS` table.
 pub fn Gpos::has_feature(self : Gpos, tag : String) -> Bool {
   self.features.contains(tag)
-}
-
-///|
-fn add_value(g : ShapedGlyph, v : ValueRecord) -> ShapedGlyph {
-  {
-    ..g,
-    x_advance: g.x_advance + v.x_advance,
-    y_advance: g.y_advance + v.y_advance,
-    x_offset: g.x_offset + v.x_placement,
-    y_offset: g.y_offset + v.y_placement,
-  }
-}
-
-///|
-/// Apply all enabled `GPOS` features in lookup order to `glyphs`.
-pub fn Gpos::apply(
-  self : Gpos,
-  glyphs : Array[ShapedGlyph],
-  features : Array[Feature],
-) -> Array[ShapedGlyph] {
-  if self.lookups.is_empty() {
-    return glyphs
-  }
-  let active : Map[Int32, Bool] = Map([])
-  for feat in features {
-    if feat.enabled {
-      match self.features.get(feat.tag) {
-        Some(indices) =>
-          for idx in indices {
-            active[idx] = true
-          }
-        None => ()
-      }
-    }
-  }
-  let sorted_indices : Array[Int32] = []
-  for idx, _ in active {
-    sorted_indices.push(idx)
-  }
-  sorted_indices.sort()
-  let out = glyphs.copy()
-  for lookup_idx in sorted_indices {
-    if lookup_idx < 0 || lookup_idx >= self.lookups.length() {
-      continue
-    }
-    let lookup = self.lookups[lookup_idx]
-    for sub in lookup.subtables {
-      match sub {
-        SinglePos(map) =>
-          for i = 0; i < out.length(); i = i + 1 {
-            match map.get(out[i].glyph_id.index) {
-              Some(v) => out[i] = add_value(out[i], v)
-              None => ()
-            }
-          }
-        PairPosFormat1(map) =>
-          for i = 0; i + 1 < out.length(); i = i + 1 {
-            match map.get(out[i].glyph_id.index) {
-              Some(inner) =>
-                match inner.get(out[i + 1].glyph_id.index) {
-                  Some((v1, v2)) => {
-                    out[i] = add_value(out[i], v1)
-                    out[i + 1] = add_value(out[i + 1], v2)
-                  }
-                  None => ()
-                }
-              None => ()
-            }
-          }
-        PairPosFormat2(cov, class1, class2, matrix) =>
-          for i = 0; i + 1 < out.length(); i = i + 1 {
-            let g1 = out[i].glyph_id.index
-            if !cov.contains(g1) {
-              continue
-            }
-            let c1 = class1.get(g1).unwrap_or(0)
-            let c2 = class2.get(out[i + 1].glyph_id.index).unwrap_or(0)
-            if c1 >= 0 &&
-              c1 < matrix.length() &&
-              c2 >= 0 &&
-              c2 < matrix[c1].length() {
-              let (v1, v2) = matrix[c1][c2]
-              out[i] = add_value(out[i], v1)
-              out[i + 1] = add_value(out[i + 1], v2)
-            }
-          }
-      }
-    }
-  }
-  out
 }

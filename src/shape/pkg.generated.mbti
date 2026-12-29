@@ -61,3 +61,7 @@ pub(open) trait ShapeStage {
   fn tag(Self) -> String
   fn apply(Self, Array[ShapedGlyph]) -> Array[ShapedGlyph]
 }
+
+pub(open) trait Shaper {
+  fn shape(Self, Array[@model.GlyphId], Array[Int32], Array[Int32], Direction) -> Array[ShapedGlyph]
+}

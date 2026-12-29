@@ -69,3 +69,54 @@ test "layout_paragraph wraps UAX 14 lines, aligns, and hit_tests" {
   let cluster = para.hit_test(para.lines[0].glyphs[2].x + 2, 16)
   assert_true(cluster >= 0)
 }
+
+///|
+priv struct RangeFallback {
+  lo : Int32
+  hi : Int32
+  fid : Int32
+}
+
+///|
+impl @parley.FontFallback for RangeFallback with fn fallback_for(self, cp) {
+  if cp >= self.lo && cp <= self.hi {
+    Some(self.fid)
+  } else {
+    None
+  }
+}
+
+///|
+test "optimal knuth-plass breaks balance raggedness and selection_rects works" {
+  let resolver : MonoResolver = { advance: 10, }
+  let style : @parley.TextStyle = {
+    font_id: 0,
+    font_size: 16,
+    letter_spacing: 0,
+  }
+  let opt = @parley.layout_paragraph(
+    [{ text: "aaa bbb ccc dddd eeee", style, }],
+    resolver,
+    max_width=120,
+    line_break=@parley.LineBreak::Optimal,
+  )
+  assert_true(opt.lines.length() >= 2)
+  let rects = opt.selection_rects(0, 5)
+  assert_true(rects.length() >= 1)
+  assert_true(rects[0].width > 0)
+  let (cx, _cy, ch) = opt.caret_at(0)
+  assert_eq(cx, 0)
+  assert_eq(ch, 20)
+}
+
+///|
+test "fallback chain segments mixed scripts by font id" {
+  let chain = @parley.FallbackChain::new(0, [
+    { lo: 0x4E00, hi: 0x9FFF, fid: 1, },
+  ])
+  let segs = chain.segment("ab中文cd"[:])
+  assert_eq(segs.length(), 3)
+  assert_eq(segs[0].2, 0)
+  assert_eq(segs[1].2, 1)
+  assert_eq(segs[2].2, 0)
+}

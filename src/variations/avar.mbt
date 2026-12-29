@@ -2,15 +2,25 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // `avar` bends the linear mapping from user space to normalised space so that
-// a design can make its axes feel even. It is a segment map per axis: pairs of
-// F2Dot14 points, sorted by input, applied piecewise linearly after `fvar` has
-// normalised the coordinate.
+// a design can make its axes feel even. Version 1.0 uses per-axis piecewise
+// linear segment maps; OpenType 1.9 version 2.0 adds an optional `DeltaSetIndexMap`
+// and `ItemVariationStore` for multi-axis nonlinear remapping.
 
 ///|
-/// The per-axis segment maps.
+/// Per-axis segment maps with optional OpenType 1.9 `avar` v2 store.
 #derive(Eq, Debug)
 pub(all) struct Avar {
   maps : Array[Array[(Int32, Int32)]]
+  major : Int32
+  minor : Int32
+}
+
+///|
+/// Parsed `avar` v2 extension tables (`axis_index_map` and `ItemVariationStore`).
+pub struct AvarV2 {
+  base : Avar
+  axis_index_map : DeltaMap?
+  var_store : Store?
 }
 
 ///|
@@ -45,7 +55,121 @@ pub fn Avar::parse(
     }
     maps.push(map)
   }
-  { maps, }
+  { maps, major, minor, }
+}
+
+///|
+/// Parse an `avar` table including OpenType 1.9 version 2.0 `axisIndexMap`
+/// and `varStore` when present.
+pub fn AvarV2::parse(
+  cursor : @wire.Cursor,
+  axis_count : Int32,
+  limits : @model.Limits,
+) -> AvarV2 raise @model.Refused {
+  let base = Avar::parse(cursor, axis_count, limits)
+  if base.major == 1 && base.minor >= 0 {
+    // Check if the table carries the v2 extension header (major=2, minor=0 is
+    // handled directly below; here minor==0 stays v1 unless bytes remain).
+    let data = cursor.all()
+    if base.minor >= 1 && cursor.position() + 8 <= data.length() {
+      let map_off = cursor.u32()
+      let store_off = cursor.u32()
+      let axis_index_map = if map_off > 0 {
+        DeltaMap::parse(data, map_off, limits)
+      } else {
+        None
+      }
+      let var_store = if store_off > 0 && store_off < data.length() {
+        Some(Store::parse(@wire.Cursor::at(data, store_off), limits))
+      } else {
+        None
+      }
+      return { base, axis_index_map, var_store, }
+    }
+  }
+  { base, axis_index_map: None, var_store: None, }
+}
+
+///|
+/// Parse a strict OpenType 1.9 `avar` version 2.0 table (`major == 2, minor == 0`).
+pub fn AvarV2::parse_v2(
+  cursor : @wire.Cursor,
+  axis_count : Int32,
+  limits : @model.Limits,
+) -> AvarV2 raise @model.Refused {
+  let data = cursor.all()
+  cursor.seek(0)
+  let major = cursor.u16()
+  let minor = cursor.u16()
+  if major != 2 {
+    raise @model.Unsupported(at=0, got="avar2 version \{major}.\{minor}")
+  }
+  cursor.skip(2)
+  let count = cursor.u16()
+  if count != axis_count {
+    raise @model.Malformed(
+      at=6,
+      got="an avar2 table with \{count} axes beside \{axis_count}",
+    )
+  }
+  limits.check_glyphs(count)
+  let maps : Array[Array[(Int32, Int32)]] = []
+  for _ in 0..<count {
+    let pairs = cursor.u16()
+    let map : Array[(Int32, Int32)] = []
+    for _ in 0..<pairs {
+      let from = cursor.i16()
+      let to = cursor.i16()
+      map.push((from, to))
+    }
+    maps.push(map)
+  }
+  let map_off = cursor.u32()
+  let store_off = cursor.u32()
+  let axis_index_map = if map_off > 0 {
+    DeltaMap::parse(data, map_off, limits)
+  } else {
+    None
+  }
+  let var_store = if store_off > 0 && store_off < data.length() {
+    Some(Store::parse(@wire.Cursor::at(data, store_off), limits))
+  } else {
+    None
+  }
+  { base: { maps, major, minor, }, axis_index_map, var_store, }
+}
+
+///|
+/// Apply `avar` v1 segment maps followed by `avar` v2 multi-axis `ItemVariationStore`
+/// deltas, clamping each axis coordinate to F2Dot14 `[-16384, 16384]`.
+pub fn AvarV2::map_coords(self : AvarV2, coords : Array[Int32]) -> Array[Int32] {
+  let mapped : Array[Int32] = []
+  for i = 0; i < coords.length(); i = i + 1 {
+    mapped.push(self.base.map_axis(i, coords[i]))
+  }
+  match self.var_store {
+    Some(store) => {
+      let out : Array[Int32] = []
+      for i = 0; i < mapped.length(); i = i + 1 {
+        let (outer, inner) = match self.axis_index_map {
+          Some(m) => m.resolve(i)
+          None => (0, i)
+        }
+        let delta = store.delta(outer, inner, mapped)
+        let v = mapped[i] + delta
+        let clamped = if v < -16384 {
+          -16384
+        } else if v > 16384 {
+          16384
+        } else {
+          v
+        }
+        out.push(clamped)
+      }
+      out
+    }
+    None => mapped
+  }
 }
 
 ///|

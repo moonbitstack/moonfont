@@ -55,3 +55,13 @@ pub(open) trait ShapeStage {
   /// Transform a sequence of shaped glyphs.
   fn apply(Self, Array[ShapedGlyph]) -> Array[ShapedGlyph]
 }
+
+///|
+/// Open full-run shaper contract allowing custom complex-script or layout engines.
+pub(open) trait Shaper {
+  ///|
+  /// Shape logical `glyphs` with parallel `clusters` and nominal `advances`.
+  fn shape(Self, Array[@model.GlyphId], Array[Int32], Array[Int32], Direction) -> Array[
+    ShapedGlyph,
+  ]
+}

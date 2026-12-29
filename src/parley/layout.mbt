@@ -128,6 +128,7 @@ pub fn layout_paragraph(
   resolver : &FontResolver,
   max_width~ : Int32 = 2147483647,
   align~ : Align = Start,
+  line_break~ : LineBreak = Greedy,
   base_dir? : @shape.Direction,
 ) -> Paragraph {
   let sb = StringBuilder()
@@ -145,39 +146,68 @@ pub fn layout_paragraph(
   }
 
   let raw_breaks = @linebreak.breaks(full[:])
-  // Build logical lines `(start, stop, is_hard_break)`
   let logical_lines : Array[(Int32, Int32, Bool)] = []
-  let mut line_start = 0
-  let mut prev_ok = 0
-  let mut cur_w = 0
-  let mut i = 0
-  while i < raw_breaks.length() {
-    let (pos, mandatory) = raw_breaks[i]
-    let seg_w = measure_segment(full[:], span_map, resolver, prev_ok, pos)
-    if cur_w + seg_w > max_width && prev_ok > line_start {
-      logical_lines.push((line_start, prev_ok, false))
-      line_start = prev_ok
-      cur_w = measure_segment(full[:], span_map, resolver, line_start, pos)
-    } else {
-      cur_w = cur_w + seg_w
-    }
-    prev_ok = pos
+  let mut para_start = 0
+  let mut prev_pos = 0
+  let mut seg_ends : Array[Int32] = []
+  let mut seg_widths : Array[Int32] = []
+  for brk in raw_breaks {
+    let (pos, mandatory) = brk
     if mandatory {
-      // Trim trailing newline character(s) from line slice if present
       let mut vis_stop = pos
-      while vis_stop > line_start &&
+      while vis_stop > prev_pos &&
             (full.at(vis_stop - 1) == '\n' || full.at(vis_stop - 1) == '\r') {
         vis_stop = vis_stop - 1
       }
-      logical_lines.push((line_start, vis_stop, true))
-      line_start = pos
-      prev_ok = pos
-      cur_w = 0
+      if vis_stop > prev_pos {
+        seg_ends.push(vis_stop)
+        seg_widths.push(
+          measure_segment(full[:], span_map, resolver, prev_pos, vis_stop),
+        )
+      }
+      let lines = match line_break {
+        Greedy =>
+          break_greedy(seg_ends, seg_widths, para_start, vis_stop, max_width)
+        Optimal =>
+          break_optimal(seg_ends, seg_widths, para_start, vis_stop, max_width)
+      }
+      for ln in lines {
+        logical_lines.push(ln)
+      }
+      para_start = pos
+      prev_pos = pos
+      seg_ends = []
+      seg_widths = []
+    } else {
+      seg_ends.push(pos)
+      seg_widths.push(
+        measure_segment(full[:], span_map, resolver, prev_pos, pos),
+      )
+      prev_pos = pos
     }
-    i = i + 1
   }
-  if line_start < full.length() {
-    logical_lines.push((line_start, full.length(), true))
+  if para_start < full.length() {
+    if prev_pos < full.length() {
+      seg_ends.push(full.length())
+      seg_widths.push(
+        measure_segment(full[:], span_map, resolver, prev_pos, full.length()),
+      )
+    }
+    let lines = match line_break {
+      Greedy =>
+        break_greedy(seg_ends, seg_widths, para_start, full.length(), max_width)
+      Optimal =>
+        break_optimal(
+          seg_ends,
+          seg_widths,
+          para_start,
+          full.length(),
+          max_width,
+        )
+    }
+    for ln in lines {
+      logical_lines.push(ln)
+    }
   }
 
   let out_lines : Array[LayoutLine] = []

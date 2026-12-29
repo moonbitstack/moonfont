@@ -8,7 +8,9 @@ import {
 }
 
 // Values
-pub fn layout_paragraph(Array[TextSpan], &FontResolver, max_width? : Int32, align? : Align, base_dir? : @shape.Direction) -> Paragraph
+pub fn break_optimal(Array[Int32], Array[Int32], Int32, Int32, Int32) -> Array[(Int32, Int32, Bool)]
+
+pub fn layout_paragraph(Array[TextSpan], &FontResolver, max_width? : Int32, align? : Align, line_break? : LineBreak, base_dir? : @shape.Direction) -> Paragraph
 
 pub fn resolve_bidi(StringView, base_dir? : @shape.Direction) -> Array[BidiRun]
 
@@ -31,6 +33,14 @@ pub(all) struct BidiRun {
   direction : @shape.Direction
 }
 
+pub struct FallbackChain {
+  primary : Int32
+  sources : Array[&FontFallback]
+}
+pub fn FallbackChain::new(Int32, Array[&FontFallback]) -> Self
+pub fn FallbackChain::resolve(Self, Int32) -> Int32
+pub fn FallbackChain::segment(Self, StringView) -> Array[(Int32, Int32, Int32)]
+
 #derive(Eq, @debug.Debug)
 pub(all) struct LayoutLine {
   index : Int32
@@ -42,12 +52,20 @@ pub(all) struct LayoutLine {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) enum LineBreak {
+  Greedy
+  Optimal
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Paragraph {
   lines : Array[LayoutLine]
   width : Int32
   height : Int32
 }
+pub fn Paragraph::caret_at(Self, Int32) -> (Int32, Int32, Int32)
 pub fn Paragraph::hit_test(Self, Int32, Int32) -> Int32
+pub fn Paragraph::selection_rects(Self, Int32, Int32) -> Array[SelectionRect]
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PositionedGlyph {
@@ -56,6 +74,14 @@ pub(all) struct PositionedGlyph {
   x : Int32
   y : Int32
   x_advance : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SelectionRect {
+  x : Int32
+  y : Int32
+  width : Int32
+  height : Int32
 }
 
 #derive(Eq, @debug.Debug)
@@ -74,6 +100,10 @@ pub(all) struct TextStyle {
 // Type aliases
 
 // Traits
+pub(open) trait FontFallback {
+  fn fallback_for(Self, Int32) -> Int32?
+}
+
 pub(open) trait FontResolver {
   fn shape_span(Self, Int32, StringView, @shape.Direction) -> Array[@shape.ShapedGlyph]
   fn line_metrics(Self, Int32) -> (Int32, Int32, Int32)

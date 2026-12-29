@@ -1,0 +1,6 @@
+import {
+  "moonbitstack/moonfont/model",
+  "moonbitstack/moonfont/wire",
+  "moonbitstack/moonfont/sfnt",
+  "moonbitstack/moonfont/table",
+}

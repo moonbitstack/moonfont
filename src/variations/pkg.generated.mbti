@@ -22,9 +22,20 @@ pub fn tag_of(String) -> Int32
 #derive(Eq, @debug.Debug)
 pub(all) struct Avar {
   maps : Array[Array[(Int32, Int32)]]
+  major : Int32
+  minor : Int32
 }
 pub fn Avar::map_axis(Self, Int32, Int32) -> Int32
 pub fn Avar::parse(@wire.Cursor, Int32, @model.Limits) -> Self raise @model.Refused
+
+pub struct AvarV2 {
+  base : Avar
+  axis_index_map : DeltaMap?
+  var_store : Store?
+}
+pub fn AvarV2::map_coords(Self, Array[Int32]) -> Array[Int32]
+pub fn AvarV2::parse(@wire.Cursor, Int32, @model.Limits) -> Self raise @model.Refused
+pub fn AvarV2::parse_v2(@wire.Cursor, Int32, @model.Limits) -> Self raise @model.Refused
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Axis {

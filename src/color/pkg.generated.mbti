@@ -1,0 +1,99 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonfont/color"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonfont/model",
+  "moonbitstack/moonfont/wire",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct BitmapGlyph {
+  origin_x : Int32
+  origin_y : Int32
+  graphic_type : Int32
+  data : BytesView
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ColorStop {
+  stop_offset : Int32
+  palette_index : Int32
+  alpha : Int32
+}
+
+pub struct Colr {
+  version : Int32
+  data : BytesView
+  v0_bases : Map[Int32, (Int32, Int32)]
+  v0_layers : Array[Layer]
+  v1_bases : Map[Int32, Int32]
+  v1_layers_offset : Int32
+  v1_layers_count : Int32
+}
+pub fn Colr::empty() -> Self
+pub fn Colr::layers_v0(Self, Int32) -> Array[Layer]
+pub fn Colr::paint_v1(Self, Int32, max_depth? : Int32) -> Paint? raise @model.Refused
+pub fn Colr::parse(@wire.Cursor, @model.Limits) -> Self raise @model.Refused
+
+pub struct Cpal {
+  version : Int32
+  num_palette_entries : Int32
+  palettes : Array[Array[Rgba]]
+}
+pub fn Cpal::color(Self, Int32, Int32) -> Rgba?
+pub fn Cpal::empty() -> Self
+pub fn Cpal::palette_count(Self) -> Int32
+pub fn Cpal::parse(@wire.Cursor, @model.Limits) -> Self raise @model.Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Extend {
+  Pad
+  Repeat
+  Reflect
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Layer {
+  glyph_id : Int32
+  palette_index : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Paint {
+  ColrLayers(Array[Paint])
+  Solid(palette_index~ : Int32, alpha~ : Int32)
+  LinearGradient(x0~ : Int32, y0~ : Int32, x1~ : Int32, y1~ : Int32, x2~ : Int32, y2~ : Int32, spread~ : Extend, stops~ : Array[ColorStop])
+  RadialGradient(x0~ : Int32, y0~ : Int32, r0~ : Int32, x1~ : Int32, y1~ : Int32, r1~ : Int32, spread~ : Extend, stops~ : Array[ColorStop])
+  SweepGradient(cx~ : Int32, cy~ : Int32, start_angle~ : Int32, end_angle~ : Int32, spread~ : Extend, stops~ : Array[ColorStop])
+  Glyph(glyph_id~ : Int32, paint~ : Paint)
+  ColrGlyph(glyph_id~ : Int32)
+  Transform(xx~ : Int32, yx~ : Int32, xy~ : Int32, yy~ : Int32, dx~ : Int32, dy~ : Int32, paint~ : Paint)
+  Translate(dx~ : Int32, dy~ : Int32, paint~ : Paint)
+  Scale(sx~ : Int32, sy~ : Int32, paint~ : Paint)
+  Rotate(angle~ : Int32, paint~ : Paint)
+  Skew(x_skew~ : Int32, y_skew~ : Int32, paint~ : Paint)
+  Composite(mode~ : Int32, source~ : Paint, backdrop~ : Paint)
+  Unsupported(format~ : Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Rgba {
+  r : Int32
+  g : Int32
+  b : Int32
+  a : Int32
+}
+pub fn Rgba::of(Int32, Int32, Int32, Int32) -> Self
+
+type Sbix
+pub fn Sbix::glyph(Self, Int32, Int32) -> BitmapGlyph?
+pub fn Sbix::parse(@wire.Cursor, Int32) -> Self raise @model.Refused
+
+// Type aliases
+
+// Traits

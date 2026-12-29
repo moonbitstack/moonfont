@@ -2,6 +2,7 @@
 package "moonbitstack/moonfont/table"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonfont/model",
   "moonbitstack/moonfont/wire",
 }
@@ -39,6 +40,25 @@ pub(all) struct Cvt {
   values : Array[Int32]
 }
 pub fn Cvt::parse(@wire.Cursor, @model.Limits) -> Self raise @model.Refused
+
+pub struct Gdef {
+  classes : Map[Int32, Int32]
+  mark_attach_classes : Map[Int32, Int32]
+}
+pub fn Gdef::empty() -> Self
+pub fn Gdef::glyph_class(Self, Int32) -> GlyphClass
+pub fn Gdef::is_mark(Self, Int32) -> Bool
+pub fn Gdef::mark_attach_class(Self, Int32) -> Int32
+pub fn Gdef::parse(@wire.Cursor) -> Self raise @model.Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GlyphClass {
+  Unclassified
+  Base
+  Ligature
+  Mark
+  Component
+}
 
 pub(all) enum GlyphData {
   Empty
@@ -95,6 +115,26 @@ pub(all) struct Metrics {
 pub fn Metrics::metrics(Self, Int32) -> (Int32, Int32)
 pub fn Metrics::parse(@wire.Cursor, Int32, Int32, @model.Limits) -> Self raise @model.Refused
 
+pub struct Name {
+  records : Array[NameRecord]
+}
+pub fn Name::empty() -> Self
+pub fn Name::family(Self) -> String?
+pub fn Name::full_name(Self) -> String?
+pub fn Name::get(Self, Int32) -> String?
+pub fn Name::parse(@wire.Cursor, @model.Limits) -> Self raise @model.Refused
+pub fn Name::postscript_name(Self) -> String?
+pub fn Name::subfamily(Self) -> String?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct NameRecord {
+  platform_id : Int32
+  encoding_id : Int32
+  language_id : Int32
+  name_id : Int32
+  value : String
+}
+
 pub(all) struct Os2 {
   weight_class : Int32
   width_class : Int32
@@ -106,6 +146,18 @@ pub(all) struct Os2 {
 }
 pub fn Os2::empty() -> Self
 pub fn Os2::parse(@wire.Cursor) -> Self raise @model.Refused
+
+pub struct Post {
+  version : Int32
+  italic_angle : Int32
+  underline_position : Int32
+  underline_thickness : Int32
+  is_fixed_pitch : Bool
+  glyph_names : Array[String]
+}
+pub fn Post::empty() -> Self
+pub fn Post::glyph_name(Self, Int32) -> String?
+pub fn Post::parse(@wire.Cursor) -> Self raise @model.Refused
 
 pub(all) struct SimpleGlyph {
   end_points : Array[Int32]

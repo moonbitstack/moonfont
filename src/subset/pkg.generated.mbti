@@ -1,0 +1,20 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonfont/subset"
+
+import {
+  "moonbitstack/moonfont/model",
+  "moonbitstack/moonfont/table",
+}
+
+// Values
+pub fn glyph_closure(@table.Cmap, BytesView, @table.Loca, Int32, Array[Int32], limits? : @model.Limits, retain_gids? : Bool) -> (Array[Int32], Map[Int32, Int32])
+
+pub fn subset_font(BytesView, Array[Int32], limits? : @model.Limits, retain_gids? : Bool) -> Bytes raise @model.Refused
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
