@@ -58,7 +58,7 @@
           <li class="case-index-item"><a class="case-index-link" href="#p--moonbitstack-2fmoonfont-2fparley"><span class="case-index-name">moonbitstack/<wbr>moonfont/<wbr>parley</span><span class="case-index-count">21</span></a></li>
           <li class="case-index-item"><a class="case-index-link" href="#p--moonbitstack-2fmoonfont-2fraster"><span class="case-index-name">moonbitstack/<wbr>moonfont/<wbr>raster</span><span class="case-index-count">1</span></a></li>
           <li class="case-index-item"><a class="case-index-link" href="#p--moonbitstack-2fmoonfont-2fsfnt"><span class="case-index-name">moonbitstack/<wbr>moonfont/<wbr>sfnt</span><span class="case-index-count">60</span></a></li>
-          <li class="case-index-item"><a class="case-index-link" href="#p--moonbitstack-2fmoonfont-2fshape"><span class="case-index-name">moonbitstack/<wbr>moonfont/<wbr>shape</span><span class="case-index-count">21</span></a></li>
+          <li class="case-index-item"><a class="case-index-link" href="#p--moonbitstack-2fmoonfont-2fshape"><span class="case-index-name">moonbitstack/<wbr>moonfont/<wbr>shape</span><span class="case-index-count">41</span></a></li>
           <li class="case-index-item"><a class="case-index-link" href="#p--moonbitstack-2fmoonfont-2fsubset"><span class="case-index-name">moonbitstack/<wbr>moonfont/<wbr>subset</span><span class="case-index-count">2</span></a></li>
           <li class="case-index-item"><a class="case-index-link" href="#p--moonbitstack-2fmoonfont-2ftable"><span class="case-index-name">moonbitstack/<wbr>moonfont/<wbr>table</span><span class="case-index-count">54</span></a></li>
           <li class="case-index-item"><a class="case-index-link" href="#p--moonbitstack-2fmoonfont-2fvariations"><span class="case-index-name">moonbitstack/<wbr>moonfont/<wbr>variations</span><span class="case-index-count">50</span></a></li>
@@ -3080,6 +3080,27 @@
             <span class="pkg-kind">package</span>
           </div>
           <div class="pkg-list">
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--arabicjoin--type">
+              <div class="entry-head">
+                <span class="entry-kind">type</span>
+                <h3 class="entry-name">ArabicJoin</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub(all)</span> <span class="tok-kw">enum</span> <span class="tok-ty">ArabicJoin</span> {
+  <span class="tok-fn">NonJoining</span>
+  <span class="tok-fn">RightJoining</span>
+  <span class="tok-fn">DualJoining</span>
+  <span class="tok-fn">Transparent</span>
+}</code>
+              <ul class="entry-fields">
+                <li class="entry-field"><b class="field-name">DualJoining</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">NonJoining</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">RightJoining</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">Transparent</b><span class="field-type"></span></li>
+              </ul>
+              <div class="entry-doc">
+                <p>Joining capability class for Arabic and Syriac code points.</p>
+              </div>
+            </article>
             <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--direction--type">
               <div class="entry-head">
                 <span class="entry-kind">type</span>
@@ -3134,6 +3155,69 @@
                 <p>Parsed OpenType <code>GSUB</code> glyph substitution table.</p>
               </div>
             </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--jamoclass--type">
+              <div class="entry-head">
+                <span class="entry-kind">type</span>
+                <h3 class="entry-name">JamoClass</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub(all)</span> <span class="tok-kw">enum</span> <span class="tok-ty">JamoClass</span> {
+  <span class="tok-fn">Leading</span>
+  <span class="tok-fn">Vowel</span>
+  <span class="tok-fn">Trailing</span>
+  <span class="tok-fn">Syllable</span>
+  <span class="tok-fn">Other</span>
+}</code>
+              <ul class="entry-fields">
+                <li class="entry-field"><b class="field-name">Leading</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">Other</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">Syllable</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">Trailing</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">Vowel</b><span class="field-type"></span></li>
+              </ul>
+              <div class="entry-doc">
+                <p>Hangul Jamo classification for <code>ljmo</code>/<code>vjmo</code>/<code>tjmo</code> composition.</p>
+              </div>
+            </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--joiningform--type">
+              <div class="entry-head">
+                <span class="entry-kind">type</span>
+                <h3 class="entry-name">JoiningForm</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub(all)</span> <span class="tok-kw">enum</span> <span class="tok-ty">JoiningForm</span> {
+  <span class="tok-fn">Isol</span>
+  <span class="tok-fn">Init</span>
+  <span class="tok-fn">Medi</span>
+  <span class="tok-fn">Fina</span>
+}</code>
+              <ul class="entry-fields">
+                <li class="entry-field"><b class="field-name">Fina</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">Init</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">Isol</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">Medi</b><span class="field-type"></span></li>
+              </ul>
+              <div class="entry-doc">
+                <p>Contextual Arabic/Syriac joining form mapped to OpenType positional feature tags.</p>
+              </div>
+            </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--scriptrun--type">
+              <div class="entry-head">
+                <span class="entry-kind">type</span>
+                <h3 class="entry-name">ScriptRun</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub(all)</span> <span class="tok-kw">struct</span> <span class="tok-ty">ScriptRun</span> {
+  <span class="tok-fn">start</span> <span class="tok-op">:</span> <span class="tok-ty">Int32</span>
+  <span class="tok-fn">stop</span> <span class="tok-op">:</span> <span class="tok-ty">Int32</span>
+  <span class="tok-fn">script</span> <span class="tok-op">:</span> <span class="tok-ty">ShapingScript</span>
+}</code>
+              <ul class="entry-fields">
+                <li class="entry-field"><b class="field-name">script</b><span class="field-type">ShapingScript</span></li>
+                <li class="entry-field"><b class="field-name">start</b><span class="field-type">Int32</span></li>
+                <li class="entry-field"><b class="field-name">stop</b><span class="field-type">Int32</span></li>
+              </ul>
+              <div class="entry-doc">
+                <p>A contiguous script run indexed by UTF-16 code unit offsets into the input text.</p>
+              </div>
+            </article>
             <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--shapedglyph--type">
               <div class="entry-head">
                 <span class="entry-kind">type</span>
@@ -3159,6 +3243,33 @@
                 <p>A shaped glyph with cluster mapping and positioning adjustments in font design units.</p>
               </div>
             </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--shapingscript--type">
+              <div class="entry-head">
+                <span class="entry-kind">type</span>
+                <h3 class="entry-name">ShapingScript</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub(all)</span> <span class="tok-kw">enum</span> <span class="tok-ty">ShapingScript</span> {
+  <span class="tok-fn">Common</span>
+  <span class="tok-fn">Latin</span>
+  <span class="tok-fn">Arabic</span>
+  <span class="tok-fn">Indic</span>
+  <span class="tok-fn">Hangul</span>
+  <span class="tok-fn">Cjk</span>
+  <span class="tok-fn">Other</span>
+}</code>
+              <ul class="entry-fields">
+                <li class="entry-field"><b class="field-name">Arabic</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">Cjk</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">Common</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">Hangul</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">Indic</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">Latin</b><span class="field-type"></span></li>
+                <li class="entry-field"><b class="field-name">Other</b><span class="field-type"></span></li>
+              </ul>
+              <div class="entry-doc">
+                <p>High-level shaping script group derived from <code>@moonucd/script</code>.</p>
+              </div>
+            </article>
             <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--shapestage--trait">
               <div class="entry-head">
                 <span class="entry-kind">trait</span>
@@ -3178,6 +3289,26 @@
   <span class="tok-kw">fn</span> <span class="tok-fn">shape</span>(<span class="tok-ty">Self</span>, <span class="tok-ty">Array</span>[<span class="tok-ty">@model.GlyphId</span>], <span class="tok-ty">Array</span>[<span class="tok-ty">Int32</span>], <span class="tok-ty">Array</span>[<span class="tok-ty">Int32</span>], <span class="tok-ty">Direction</span>) <span class="tok-op">-&gt;</span> <span class="tok-ty">Array</span>[<span class="tok-ty">ShapedGlyph</span>]
 }</code>
             </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--arabic-5fjoining--fn">
+              <div class="entry-head">
+                <span class="entry-kind">fn</span>
+                <h3 class="entry-name">arabic_joining</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">arabic_joining</span>(<span class="tok-fn">ch</span> <span class="tok-op">:</span> <span class="tok-ty">Char</span>) <span class="tok-op">-&gt;</span> <span class="tok-ty">ArabicJoin</span></code>
+              <div class="entry-doc">
+                <p>Classify an Arabic or Syriac code point into its contextual joining group.</p>
+              </div>
+            </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--classify-5fscript--fn">
+              <div class="entry-head">
+                <span class="entry-kind">fn</span>
+                <h3 class="entry-name">classify_script</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">classify_script</span>(<span class="tok-fn">ch</span> <span class="tok-op">:</span> <span class="tok-ty">Char</span>) <span class="tok-op">-&gt;</span> <span class="tok-ty">ShapingScript</span></code>
+              <div class="entry-doc">
+                <p>Map a Unicode scalar value to its shaping script group.</p>
+              </div>
+            </article>
             <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--default-5ffeatures--fn">
               <div class="entry-head">
                 <span class="entry-kind">fn</span>
@@ -3188,6 +3319,106 @@
                 <p>Default OpenType feature set (<code>ccmp</code>, <code>locl</code>, <code>liga</code>, <code>clig</code>, <code>calt</code>, <code>kern</code>, <code>mark</code>, <code>mkmk</code>).</p>
               </div>
             </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--hangul-5ffeatures--fn">
+              <div class="entry-head">
+                <span class="entry-kind">fn</span>
+                <h3 class="entry-name">hangul_features</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">hangul_features</span>(<span class="tok-fn">ch</span> <span class="tok-op">:</span> <span class="tok-ty">Char</span>) <span class="tok-op">-&gt;</span> <span class="tok-ty">Array</span>[<span class="tok-ty">Feature</span>]</code>
+              <div class="entry-doc">
+                <p>OpenType Jamo feature toggles corresponding to a Hangul code point.</p>
+              </div>
+            </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--is-5findic-5fprebase-5fmatra--fn">
+              <div class="entry-head">
+                <span class="entry-kind">fn</span>
+                <h3 class="entry-name">is_indic_prebase_matra</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">is_indic_prebase_matra</span>(<span class="tok-fn">ch</span> <span class="tok-op">:</span> <span class="tok-ty">Char</span>) <span class="tok-op">-&gt;</span> <span class="tok-ty">Bool</span></code>
+              <div class="entry-doc">
+                <p>Whether <code>ch</code> is a pre-base vowel sign in Indic, Thai, Lao, Myanmar, or Khmer.</p>
+              </div>
+            </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--is-5findic-5freph--fn">
+              <div class="entry-head">
+                <span class="entry-kind">fn</span>
+                <h3 class="entry-name">is_indic_reph</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">is_indic_reph</span>(<span class="tok-fn">ch</span> <span class="tok-op">:</span> <span class="tok-ty">Char</span>) <span class="tok-op">-&gt;</span> <span class="tok-ty">Bool</span></code>
+              <div class="entry-doc">
+                <p>Whether <code>ch</code> is the base Ra consonant for Indic <code>Reph</code> reordering.</p>
+              </div>
+            </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--is-5findic-5fvirama--fn">
+              <div class="entry-head">
+                <span class="entry-kind">fn</span>
+                <h3 class="entry-name">is_indic_virama</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">is_indic_virama</span>(<span class="tok-fn">ch</span> <span class="tok-op">:</span> <span class="tok-ty">Char</span>) <span class="tok-op">-&gt;</span> <span class="tok-ty">Bool</span></code>
+              <div class="entry-doc">
+                <p>Whether <code>ch</code> is an Indic virama/halant that forms consonant conjuncts.</p>
+              </div>
+            </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--is-5fvertical-5fpunctuation--fn">
+              <div class="entry-head">
+                <span class="entry-kind">fn</span>
+                <h3 class="entry-name">is_vertical_punctuation</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">is_vertical_punctuation</span>(<span class="tok-fn">ch</span> <span class="tok-op">:</span> <span class="tok-ty">Char</span>) <span class="tok-op">-&gt;</span> <span class="tok-ty">Bool</span></code>
+              <div class="entry-doc">
+                <p>Whether <code>ch</code> is a common CJK punctuation, bracket, dash, or prolongation mark that needs vertical (<code>vert</code>/<code>vrt2</code>) substitution or rotation in vertical layout.</p>
+              </div>
+            </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--jamo-5fclass--fn">
+              <div class="entry-head">
+                <span class="entry-kind">fn</span>
+                <h3 class="entry-name">jamo_class</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">jamo_class</span>(<span class="tok-fn">ch</span> <span class="tok-op">:</span> <span class="tok-ty">Char</span>) <span class="tok-op">-&gt;</span> <span class="tok-ty">JamoClass</span></code>
+              <div class="entry-doc">
+                <p>Classify a Hangul code point into leading (<code>L</code>), vowel (<code>V</code>), trailing (<code>T</code>), or precomposed syllable.</p>
+              </div>
+            </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--reorder-5findic--fn">
+              <div class="entry-head">
+                <span class="entry-kind">fn</span>
+                <h3 class="entry-name">reorder_indic</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">reorder_indic</span>(<span class="tok-fn">text</span> <span class="tok-op">:</span> <span class="tok-ty">StringView</span>, <span class="tok-fn">glyphs</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[<span class="tok-ty">ShapedGlyph</span>]) <span class="tok-op">-&gt;</span> <span class="tok-ty">Array</span>[<span class="tok-ty">ShapedGlyph</span>]</code>
+              <div class="entry-doc">
+                <p>Reorder pre-base matras (<code>pref</code>/<code>pres</code>) and leading <code>Ra + Virama</code> (<code>Reph</code>) clusters according to Indic/Southeast Asian syllable shaping rules.</p>
+              </div>
+            </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--resolve-5farabic-5fforms--fn">
+              <div class="entry-head">
+                <span class="entry-kind">fn</span>
+                <h3 class="entry-name">resolve_arabic_forms</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">resolve_arabic_forms</span>(<span class="tok-fn">text</span> <span class="tok-op">:</span> <span class="tok-ty">StringView</span>) <span class="tok-op">-&gt;</span> <span class="tok-ty">Array</span>[<span class="tok-ty">JoiningForm</span>]</code>
+              <div class="entry-doc">
+                <p>Resolve each code point in <code>text</code> to its contextual Arabic joining form (<code>Isol</code>, <code>Init</code>, <code>Medi</code>, <code>Fina</code>), skipping transparent diacritics.</p>
+              </div>
+            </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--segment-5fscripts--fn">
+              <div class="entry-head">
+                <span class="entry-kind">fn</span>
+                <h3 class="entry-name">segment_scripts</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">segment_scripts</span>(<span class="tok-fn">text</span> <span class="tok-op">:</span> <span class="tok-ty">StringView</span>) <span class="tok-op">-&gt;</span> <span class="tok-ty">Array</span>[<span class="tok-ty">ScriptRun</span>]</code>
+              <div class="entry-doc">
+                <p>Segment <code>text</code> into contiguous <code>ScriptRun</code>s. <code>Common</code>/<code>Inherited</code> characters attach to the preceding strong script, or to the first following strong script when they appear at the start of the text.</p>
+              </div>
+            </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--shape-5fcomplex--fn">
+              <div class="entry-head">
+                <span class="entry-kind">fn</span>
+                <h3 class="entry-name">shape_complex</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">shape_complex</span>(<span class="tok-fn">text</span> <span class="tok-op">:</span> <span class="tok-ty">StringView</span>, <span class="tok-fn">glyphs</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[<span class="tok-ty">@model.GlyphId</span>], <span class="tok-fn">clusters</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[<span class="tok-ty">Int32</span>], <span class="tok-fn">advances</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[<span class="tok-ty">Int32</span>], <span class="tok-fn">gsub</span>? <span class="tok-op">:</span> <span class="tok-ty">Gsub</span>, <span class="tok-fn">gpos</span>? <span class="tok-op">:</span> <span class="tok-ty">Gpos</span>, <span class="tok-fn">kern</span>? <span class="tok-op">:</span> <span class="tok-ty">@table.Kern</span>, <span class="tok-fn">features</span><span class="tok-op">~</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[<span class="tok-ty">Feature</span>] = <span class="tok-fn">default_features</span>(), <span class="tok-fn">direction</span>? <span class="tok-op">:</span> <span class="tok-ty">Direction</span>, <span class="tok-fn">stages</span><span class="tok-op">~</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[&amp;<span class="tok-ty">ShapeStage</span>] = []) <span class="tok-op">-&gt;</span> <span class="tok-ty">Array</span>[<span class="tok-ty">ShapedGlyph</span>]</code>
+              <div class="entry-doc">
+                <p>Shape <code>text</code> using script-aware feature activation, Arabic contextual joining, Indic syllable reordering, and Hangul Jamo composition.</p>
+              </div>
+            </article>
             <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--shape-5frun--fn">
               <div class="entry-head">
                 <span class="entry-kind">fn</span>
@@ -3196,6 +3427,26 @@
               <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">shape_run</span>(<span class="tok-fn">glyphs</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[<span class="tok-ty">@model.GlyphId</span>], <span class="tok-fn">clusters</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[<span class="tok-ty">Int32</span>], <span class="tok-fn">advances</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[<span class="tok-ty">Int32</span>], <span class="tok-fn">gsub</span>? <span class="tok-op">:</span> <span class="tok-ty">Gsub</span>, <span class="tok-fn">gpos</span>? <span class="tok-op">:</span> <span class="tok-ty">Gpos</span>, <span class="tok-fn">kern</span>? <span class="tok-op">:</span> <span class="tok-ty">@table.Kern</span>, <span class="tok-fn">features</span><span class="tok-op">~</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[<span class="tok-ty">Feature</span>] = <span class="tok-fn">default_features</span>(), <span class="tok-fn">direction</span><span class="tok-op">~</span> <span class="tok-op">:</span> <span class="tok-ty">Direction</span> = <span class="tok-ty">Ltr</span>, <span class="tok-fn">stages</span><span class="tok-op">~</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[&amp;<span class="tok-ty">ShapeStage</span>] = []) <span class="tok-op">-&gt;</span> <span class="tok-ty">Array</span>[<span class="tok-ty">ShapedGlyph</span>]</code>
               <div class="entry-doc">
                 <p>Shape a logical run of <code>glyphs</code> (with parallel <code>clusters</code> and nominal <code>advances</code>) through optional <code>GSUB</code>, <code>GPOS</code>, legacy <code>kern</code>, and custom <code>stages</code>, reversing visual glyph order when <code>direction</code> is <code>Rtl</code>.</p>
+              </div>
+            </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--shape-5fvertical--fn">
+              <div class="entry-head">
+                <span class="entry-kind">fn</span>
+                <h3 class="entry-name">shape_vertical</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">shape_vertical</span>(<span class="tok-fn">glyphs</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[<span class="tok-ty">@model.GlyphId</span>], <span class="tok-fn">clusters</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[<span class="tok-ty">Int32</span>], <span class="tok-fn">h_advances</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[<span class="tok-ty">Int32</span>], <span class="tok-fn">vmtx</span>? <span class="tok-op">:</span> <span class="tok-ty">@table.Metrics</span>, <span class="tok-fn">vhea</span>? <span class="tok-op">:</span> <span class="tok-ty">@table.Vhea</span>, <span class="tok-fn">vorg</span>? <span class="tok-op">:</span> <span class="tok-ty">Map</span>[<span class="tok-ty">Int32</span>, <span class="tok-ty">Int32</span>], <span class="tok-fn">default_vert_origin_y</span>? <span class="tok-op">:</span> <span class="tok-ty">Int32</span>, <span class="tok-fn">units_per_em</span><span class="tok-op">~</span> <span class="tok-op">:</span> <span class="tok-ty">Int32</span> = <span class="tok-num">1000</span>, <span class="tok-fn">gsub</span>? <span class="tok-op">:</span> <span class="tok-ty">Gsub</span>, <span class="tok-fn">gpos</span>? <span class="tok-op">:</span> <span class="tok-ty">Gpos</span>, <span class="tok-fn">features</span><span class="tok-op">~</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[<span class="tok-ty">Feature</span>] = <span class="tok-fn">default_features</span>(), <span class="tok-fn">stages</span><span class="tok-op">~</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[&amp;<span class="tok-ty">ShapeStage</span>] = []) <span class="tok-op">-&gt;</span> <span class="tok-ty">Array</span>[<span class="tok-ty">ShapedGlyph</span>]</code>
+              <div class="entry-doc">
+                <p>Shape a vertical column of glyphs, activating <code>vert</code>/<code>vrt2</code> and computing downward <code>y_advance</code> and centered <code>x_offset</code>/<code>y_offset</code> from <code>vmtx</code>, <code>vhea</code>, and optional <code>VORG</code> vertical origin overrides.</p>
+              </div>
+            </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--vertical-5ffeatures--fn">
+              <div class="entry-head">
+                <span class="entry-kind">fn</span>
+                <h3 class="entry-name">vertical_features</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">vertical_features</span>(<span class="tok-fn">features</span><span class="tok-op">~</span> <span class="tok-op">:</span> <span class="tok-ty">Array</span>[<span class="tok-ty">Feature</span>] = <span class="tok-fn">default_features</span>()) <span class="tok-op">-&gt;</span> <span class="tok-ty">Array</span>[<span class="tok-ty">Feature</span>]</code>
+              <div class="entry-doc">
+                <p>Return a copy of <code>features</code> with OpenType vertical features (<code>vert</code>, <code>vrt2</code>, <code>vkrn</code>, <code>vpal</code>, <code>vhal</code>) enabled unless explicitly disabled by the caller.</p>
               </div>
             </article>
             <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--feature-3a-3anew--method">
@@ -3284,6 +3535,16 @@
                 <h3 class="entry-name">Gsub::parse_bytes</h3>
               </div>
               <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">Gsub::parse_bytes</span>(<span class="tok-fn">bytes</span> <span class="tok-op">:</span> <span class="tok-ty">BytesView</span>, <span class="tok-fn">limits</span><span class="tok-op">~</span> <span class="tok-op">:</span> <span class="tok-ty">@model.Limits</span> = <span class="tok-ty">@model.limits</span>) <span class="tok-op">-&gt;</span> <span class="tok-ty">Gsub</span> <span class="tok-kw">raise</span> <span class="tok-ty">@model.Refused</span></code>
+            </article>
+            <article class="entry" id="d--moonbitstack-2fmoonfont-2fshape--joiningform-3a-3afeature-5ftag--method">
+              <div class="entry-head">
+                <span class="entry-kind">method</span>
+                <h3 class="entry-name">JoiningForm::feature_tag</h3>
+              </div>
+              <code class="sig"><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">JoiningForm::feature_tag</span>(<span class="tok-fn">self</span> <span class="tok-op">:</span> <span class="tok-ty">JoiningForm</span>) <span class="tok-op">-&gt;</span> <span class="tok-ty">String</span></code>
+              <div class="entry-doc">
+                <p>OpenType feature tag (<code>"isol"</code>, <code>"init"</code>, <code>"medi"</code>, or <code>"fina"</code>) for this joining form.</p>
+              </div>
             </article>
           </div>
         </section>

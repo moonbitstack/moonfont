@@ -9,13 +9,49 @@ import {
 }
 
 // Values
+pub fn arabic_joining(Char) -> ArabicJoin
+
+pub fn classify_script(Char) -> ShapingScript
+
 pub fn default_features() -> Array[Feature]
 
+pub fn hangul_features(Char) -> Array[Feature]
+
+pub fn is_indic_prebase_matra(Char) -> Bool
+
+pub fn is_indic_reph(Char) -> Bool
+
+pub fn is_indic_virama(Char) -> Bool
+
+pub fn is_vertical_punctuation(Char) -> Bool
+
+pub fn jamo_class(Char) -> JamoClass
+
+pub fn reorder_indic(StringView, Array[ShapedGlyph]) -> Array[ShapedGlyph]
+
+pub fn resolve_arabic_forms(StringView) -> Array[JoiningForm]
+
+pub fn segment_scripts(StringView) -> Array[ScriptRun]
+
+pub fn shape_complex(StringView, Array[@model.GlyphId], Array[Int32], Array[Int32], gsub? : Gsub, gpos? : Gpos, kern? : @table.Kern, features? : Array[Feature], direction? : Direction, stages? : Array[&ShapeStage]) -> Array[ShapedGlyph]
+
 pub fn shape_run(Array[@model.GlyphId], Array[Int32], Array[Int32], gsub? : Gsub, gpos? : Gpos, kern? : @table.Kern, features? : Array[Feature], direction? : Direction, stages? : Array[&ShapeStage]) -> Array[ShapedGlyph]
+
+pub fn shape_vertical(Array[@model.GlyphId], Array[Int32], Array[Int32], vmtx? : @table.Metrics, vhea? : @table.Vhea, vorg? : Map[Int32, Int32], default_vert_origin_y? : Int32, units_per_em? : Int32, gsub? : Gsub, gpos? : Gpos, features? : Array[Feature], stages? : Array[&ShapeStage]) -> Array[ShapedGlyph]
+
+pub fn vertical_features(features? : Array[Feature]) -> Array[Feature]
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum ArabicJoin {
+  NonJoining
+  RightJoining
+  DualJoining
+  Transparent
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Direction {
   Ltr
@@ -45,6 +81,31 @@ pub fn Gsub::parse(@wire.Cursor, @model.Limits) -> Self raise @model.Refused
 pub fn Gsub::parse_bytes(BytesView, limits? : @model.Limits) -> Self raise @model.Refused
 
 #derive(Eq, @debug.Debug)
+pub(all) enum JamoClass {
+  Leading
+  Vowel
+  Trailing
+  Syllable
+  Other
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum JoiningForm {
+  Isol
+  Init
+  Medi
+  Fina
+}
+pub fn JoiningForm::feature_tag(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScriptRun {
+  start : Int32
+  stop : Int32
+  script : ShapingScript
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct ShapedGlyph {
   glyph_id : @model.GlyphId
   cluster : Int32
@@ -52,6 +113,17 @@ pub(all) struct ShapedGlyph {
   y_advance : Int32
   x_offset : Int32
   y_offset : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ShapingScript {
+  Common
+  Latin
+  Arabic
+  Indic
+  Hangul
+  Cjk
+  Other
 }
 
 // Type aliases
