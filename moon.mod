@@ -1,6 +1,6 @@
 name = "moonbitstack/moonfont"
 
-version = "0.4.1"
+version = "0.5.0"
 
 readme = "README.md"
 
@@ -61,6 +61,6 @@ description = "Font parsing, shaping, MSDF, color fonts, subsetting, and glyph r
 source = "src"
 
 import {
-  "moonbitstack/moonzip@0.9.0",
-  "moonbitstack/moonucd@0.4.0",
+  "moonbitstack/moonzip@0.9.1",
+  "moonbitstack/moonucd@0.4.1",
 }
